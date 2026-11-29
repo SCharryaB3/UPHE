@@ -33,48 +33,69 @@ static char sLevelSelectStageNames[64][16] = {
 #undef DEFINE_LEVEL
 
 #ifdef KEEP_MARIO_HEAD
-#ifndef DISABLE_DEMO
-static u16 sDemoCountdown = 0;
+#if defined(UPHE_TITLE_ACT_ONE_SWITCH) || !defined(DISABLE_DEMO)
+static u16 sTitleScreenIdleCountdown = 0;
 #endif
 static s16 sPlayMarioGreeting = TRUE;
 static s16 sPlayMarioGameOver = TRUE;
 
-#ifndef DISABLE_DEMO
+#if defined(UPHE_TITLE_ACT_ONE_SWITCH)
+/**
+ * After the idle timer expires, select Act 1 without leaving the title screen.
+ * No demo data is loaded and no demo controller input is played.
+ */
+static s32 update_title_screen_idle(s32 level) {
+    gCurrDemoInput = NULL;
+
+    if (level != LEVEL_NONE) {
+        sTitleScreenIdleCountdown = 0;
+        return level;
+    }
+
+    if (!gPlayer1Controller->buttonDown && !gPlayer1Controller->stickMag) {
+        if (sTitleScreenIdleCountdown < UPHE_TITLE_ACT_ONE_SWITCH_TIMER) {
+            sTitleScreenIdleCountdown++;
+
+            if (sTitleScreenIdleCountdown == UPHE_TITLE_ACT_ONE_SWITCH_TIMER) {
+                gCurrActNum = 1;
+            }
+        }
+    } else {
+        sTitleScreenIdleCountdown = 0;
+    }
+
+    return LEVEL_NONE;
+}
+#elif !defined(DISABLE_DEMO)
 #define PRESS_START_DEMO_TIMER 800
 
 /**
  * Run the demo timer on the PRESS START screen after a number of frames.
  * This function returns the level ID from the first byte of a demo file.
- * It also returns the level ID from intro_regular (file select or level select menu)
+ * It also returns the level ID from intro_regular (file select or level select menu).
  */
-s32 run_level_id_or_demo(s32 level) {
+static s32 update_title_screen_idle(s32 level) {
     gCurrDemoInput = NULL;
 
     if (level == LEVEL_NONE) {
         if (!gPlayer1Controller->buttonDown && !gPlayer1Controller->stickMag) {
-            // start the demo. 800 frames has passed while
-            // player is idle on PRESS START screen.
-            if ((++sDemoCountdown) == PRESS_START_DEMO_TIMER) {
-
-                // start the Mario demo animation for the demo list.
+            if ((++sTitleScreenIdleCountdown) == PRESS_START_DEMO_TIMER) {
+                // Start the Mario demo animation for the demo list.
                 load_patchable_table(&gDemoInputsBuf, gDemoInputListID);
 
-                // if the next demo sequence ID is the count limit, reset it back to
-                // the first sequence.
+                // Cycle to the next demo sequence.
                 if (++gDemoInputListID == gDemoInputsBuf.dmaTable->count) {
                     gDemoInputListID = 0;
                 }
 
-                // add 1 (+4) to the pointer to skip the first 4 bytes
-                // Use the first 4 bytes to store level ID,
-                // then use the rest of the values for inputs
+                // The first four bytes store the level ID; the rest are controller inputs.
                 gCurrDemoInput = ((struct DemoInput *) gDemoInputsBuf.bufTarget) + 1;
                 level = (s8)((struct DemoInput *) gDemoInputsBuf.bufTarget)->timer;
                 gCurrSaveFileNum = 1;
                 gCurrActNum = 1;
             }
-        } else { // activity was detected, so reset the demo countdown.
-            sDemoCountdown = 0;
+        } else {
+            sTitleScreenIdleCountdown = 0;
         }
     }
     return level;
@@ -201,8 +222,8 @@ s32 intro_regular(void) {
         level = (LEVEL_FILE_SELECT + gDebugLevelSelect);
         sPlayMarioGreeting = TRUE;
     }
-#if !defined(DISABLE_DEMO) && defined(KEEP_MARIO_HEAD)
-    return run_level_id_or_demo(level);
+#if defined(UPHE_TITLE_ACT_ONE_SWITCH) || !defined(DISABLE_DEMO)
+    return update_title_screen_idle(level);
 #else
     return level;
 #endif
@@ -229,8 +250,8 @@ s32 intro_game_over(void) {
         level = LEVEL_FILE_SELECT + gDebugLevelSelect;
         sPlayMarioGameOver = TRUE;
     }
-#if !defined(DISABLE_DEMO) && defined(KEEP_MARIO_HEAD)
-    return run_level_id_or_demo(level);
+#if defined(UPHE_TITLE_ACT_ONE_SWITCH) || !defined(DISABLE_DEMO)
+    return update_title_screen_idle(level);
 #else
     return level;
 #endif
