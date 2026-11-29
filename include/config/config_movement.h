@@ -41,7 +41,7 @@
 /**
  * Disables fall damage.
  */
-#define NO_FALL_DAMAGE
+// #define NO_FALL_DAMAGE
 
 /**
  * Disables the scream that mario makes when falling off a great height (this is separate from actual fall damage).
@@ -91,7 +91,7 @@
 /**
  * Disables bonks when ground pounding next to a wall.
  */
-#define DISABLE_GROUNDPOUND_BONK
+// #define DISABLE_GROUNDPOUND_BONK
 
 /**
  * Allows Mario to jump kick on steep surfaces that are set to be non slippery, instead of being forced to dive.
