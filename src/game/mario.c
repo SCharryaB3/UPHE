@@ -1756,6 +1756,25 @@ s32 execute_mario_action(UNUSED struct Object *obj) {
             return ACTIVE_PARTICLE_NONE;
         }
 
+#ifdef UPHE_DEBUG_MOONJUMP
+        // Hold the configured button to keep Mario moving upward.
+        // On the ground, enter the normal airborne freefall action first.
+        {
+            u32 actionGroup = gMarioState->action & ACT_GROUP_MASK;
+
+            if ((gMarioState->controller->buttonDown & UPHE_MOONJUMP_BUTTON)
+                && (actionGroup == ACT_GROUP_STATIONARY
+                    || actionGroup == ACT_GROUP_MOVING
+                    || actionGroup == ACT_GROUP_AIRBORNE)) {
+                if (actionGroup != ACT_GROUP_AIRBORNE) {
+                    set_mario_action(gMarioState, ACT_FREEFALL, 0);
+                }
+
+                gMarioState->vel[1] = 32.0f;
+            }
+        }
+#endif
+
         // The function can loop through many action shifts in one frame,
         // which can lead to unexpected sub-frame behavior. Could potentially hang
         // if a loop of actions were found, but there has not been a situation found.
