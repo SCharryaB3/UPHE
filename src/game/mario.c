@@ -1757,8 +1757,7 @@ s32 execute_mario_action(UNUSED struct Object *obj) {
         }
 
 #ifdef UPHE_DEBUG_MOONJUMP
-        // Hold the configured button to keep Mario moving upward.
-        // On the ground, enter the normal airborne freefall action first.
+        // Hold the configured button to force Mario into ACT_JUMP and propel him upward.
         {
             u32 actionGroup = gMarioState->action & ACT_GROUP_MASK;
 
@@ -1766,8 +1765,8 @@ s32 execute_mario_action(UNUSED struct Object *obj) {
                 && (actionGroup == ACT_GROUP_STATIONARY
                     || actionGroup == ACT_GROUP_MOVING
                     || actionGroup == ACT_GROUP_AIRBORNE)) {
-                if (actionGroup != ACT_GROUP_AIRBORNE) {
-                    set_mario_action(gMarioState, ACT_FREEFALL, 0);
+                if (gMarioState->action != ACT_JUMP) {
+                    set_mario_action(gMarioState, ACT_JUMP, 0);
                 }
 
                 gMarioState->vel[1] = 32.0f;
