@@ -5,6 +5,18 @@
  ********************/
 
 /**
+ * B3313-style title-screen idle behavior.
+ *
+ * After the title screen has been idle for the configured number of frames,
+ * select Act 1 without loading or playing an attract-mode demo.
+ */
+#define UPHE_TITLE_ACT_ONE_SWITCH
+
+#ifndef UPHE_TITLE_ACT_ONE_SWITCH_TIMER
+    #define UPHE_TITLE_ACT_ONE_SWITCH_TIMER 800
+#endif
+
+/**
  * Debug Moonjump
  *
  * Hold the configured controller button to continuously propel Mario upward.
