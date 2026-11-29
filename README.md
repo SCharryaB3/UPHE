@@ -26,6 +26,27 @@ A planned feature is support for **16-bit star IDs** by combining two 8-bit BPar
 
 This will require checking how object parameters, star collection, level data, and save data interact in the base engine before settling on an implementation.
 
+### Configurable multi-type star system
+
+UPHE plans to introduce a reusable star-type system, using TrollEngine's red-star system as a reference for recreating the concept in UPHE rather than directly porting its implementation.
+
+The system is intended to keep three concepts independent:
+
+- **Star ID:** identifies an individual collectible star.
+- **Star type ID:** identifies the star's configured type and associated rules.
+- **Colour/appearance:** controls visual presentation and can be shared by multiple star types.
+
+The planned colour system includes:
+
+- **64 predefined colours**, assigned stable numeric colour IDs from `0` through `63`.
+- Each built-in palette entry will have a name and RGB/hex colour value.
+- Support for arbitrary developer-defined custom hex colours in addition to the predefined palette.
+- Custom colours must not change or shift the numeric IDs of the built-in palette entries.
+
+Star types should be able to reference palette colours independently of their type IDs. This would allow multiple types to share a colour, and allow developers to create custom star types without requiring a separate hardcoded collection system for every colour.
+
+The broader system is intended to support configurable star appearances, collection handling, save tracking, and HUD presentation. The exact implementation and data format remain to be designed.
+
 ### Expanded save architecture
 
 Explore save-data changes needed to support expanded identifiers and additional hack-specific systems, while keeping the design practical for ROM-hack developers.
@@ -51,6 +72,7 @@ The repository will contain the engine source and project documentation. **Game 
 ## Credits
 
 - **HackerSM64** — the base project UPHE is built on. See the [HackerSM64 repository](https://github.com/HackerN64/HackerSM64).
+- **TrollEngine** — reference for research into an additional red-star type system.
 - **UPHE** — project design and development by SCharryB3.
 
 ## Disclaimer
