@@ -15,6 +15,7 @@
 // #define GODDARD_EASTER_EGG
 
 /**
- * Disables the demo that plays when idle on the start screen (has no effect if KEEP_MARIO_HEAD is disabled).
+ * Disables the normal attract-mode gameplay demos. UPHE replaces the idle behavior
+ * with its Act 1 selector, which leaves the title screen running uninterrupted.
  */
-// #define DISABLE_DEMO
+#define DISABLE_DEMO
